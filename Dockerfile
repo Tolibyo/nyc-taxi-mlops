@@ -7,13 +7,13 @@ WORKDIR /app
 
 
 COPY pyproject.toml uv.lock ./
-RUN uv sync --locked --no-install-project
+RUN uv sync --locked --no-install-project --no-dev
 
 COPY src/ ./src/
 COPY scripts/ ./scripts/
 COPY models/histgb_full_year_pipeline.joblib ./models/
 
-RUN uv sync --locked --no-editable
+RUN uv sync --locked --no-editable --no-dev
 
 EXPOSE 8000
-CMD ["uv", "run", "uvicorn", "scripts.serve:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["/app/.venv/bin/uvicorn", "scripts.serve:app", "--host", "0.0.0.0", "--port", "8000"]
