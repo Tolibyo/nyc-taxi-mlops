@@ -65,10 +65,12 @@ test('predict rejects non-number passenger_count', async({request}) =>{
 })
 
 test('same moment in two time zones predicts the same', async({request}) => {
-    test.fail(true, 'Known bug: serve.py reads the hour without converting to New York time')
     const new_york_response = await request.post('/predict', {data: {...payload, pickup_datetime: '2024-06-15T17:30:00-04:00'}})
     const new_york_body = await new_york_response.json()
     const new_york_utc_response = await request.post('/predict', {data: {...payload, pickup_datetime: '2024-06-15T21:30:00Z'}})
     const new_york_utc_body = await new_york_utc_response.json()
+    expect(typeof new_york_body.predicted_duration_sec).toBe('number')
+    expect(typeof new_york_utc_body.predicted_duration_sec).toBe('number')
+    test.fail(true, 'Known bug: serve.py reads the hour without converting to New York time')
     expect(new_york_utc_body.predicted_duration_sec).toBe(new_york_body.predicted_duration_sec)
 })
