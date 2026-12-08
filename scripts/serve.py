@@ -43,6 +43,9 @@ class TripRequest(BaseModel):
     ratecode_id: int = Field(ge=1, le=5)
     pickup_location_id: int = Field(ge=1, le=265)
 
+class PredictionResponse(BaseModel):
+    predicted_duration_sec: float
+
 
 
 def request_to_features(request: TripRequest) -> pd.DataFrame:
@@ -62,7 +65,7 @@ app = FastAPI()
 def health():
     return {"status": "ok"}
 
-@app.post("/predict")
+@app.post("/predict", response_model=PredictionResponse)
 def predict(request: TripRequest):
     features = request_to_features(request)
     model = get_model()
